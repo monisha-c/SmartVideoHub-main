@@ -1,0 +1,102 @@
+trigger:
+  branches:
+    include:
+      - main
+
+  paths:
+    include:
+      - frontend/*
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  nodeVersion: '22.x'
+  azureServiceConnection: 'videoverse-azure'
+  webAppName: 'videoverse-frontend'
+
+steps:
+
+# --------------------------------
+# Install Node.js
+# --------------------------------
+- task: UseNode@1
+  displayName: 'Install Node.js'
+  inputs:
+    version: '$(nodeVersion)'
+
+# --------------------------------
+# Check versions
+# --------------------------------
+- script: |
+    node --version
+    npm --version
+  displayName: 'Check Node.js version'
+
+# --------------------------------
+# Install dependencies
+# --------------------------------
+- script: |
+    cd frontend
+    npm ci
+  displayName: 'Install frontend dependencies'
+
+# --------------------------------
+# Run tests
+# --------------------------------
+- script: |
+    cd frontend
+    npm run test:ci
+  displayName: 'Run frontend tests'
+
+# --------------------------------
+# Lint
+# --------------------------------
+- script: |
+    cd frontend
+    npm run lint
+  displayName: 'Lint frontend'
+
+# --------------------------------
+# Build Next.js standalone
+# --------------------------------
+- script: |
+    cd frontend
+    npm run build
+  displayName: 'Build Next.js application'
+  env:
+    NEXT_PUBLIC_API_URL: $(NEXT_PUBLIC_API_URL)
+
+# --------------------------------
+# Verify standalone output
+# --------------------------------
+- script: |
+    cd frontend
+    echo "Checking standalone build..."
+    ls -la .next/standalone
+    echo "Checking server.js..."
+    ls -la .next/standalone/server.js
+  displayName: 'Verify standalone build'
+
+# --------------------------------
+# Create deployment package
+# --------------------------------
+- task: ArchiveFiles@2
+  displayName: 'Create deployment package'
+  inputs:
+    rootFolderOrFile: 'frontend/.next/standalone'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/frontend.zip'
+    replaceExistingArchive: true
+
+# --------------------------------
+# Deploy to Azure App Service
+# --------------------------------
+- task: AzureWebApp@1
+  displayName: 'Deploy Next.js to Azure App Service'
+  inputs:
+    azureSubscription: '$(azureServiceConnection)'
+    appType: 'webAppLinux'
+    appName: '$(webAppName)'
+    package: '$(Build.ArtifactStagingDirectory)/frontend.zip'
