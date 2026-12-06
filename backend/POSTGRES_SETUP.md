@@ -7,12 +7,12 @@ The API now uses PostgreSQL for users, videos, comments, ratings, and upload tra
 For the Docker setup used in development, add this setting to `backend/local.settings.json` under `Values`:
 
 ```json
-"DATABASE_URL": "postgresql://root:root@127.0.0.1:5433/smarthub"
+"DATABASE_URL": "postgresql://username:password@127.0.0.1:5433/smarthub"
 ```
 
 Keep all existing non-Cosmos settings required by the backend, including `JWT_SECRET`, `STORAGE_CONNECTION_STRING`, `STORAGE_CONTAINER`, the Video Indexer settings, and the Azure OpenAI settings. The local PostgreSQL container must be running and listening on host port `5433`.
 
-For Azure Database for PostgreSQL, set `DATABASE_URL` in the Function App configuration to the connection string for that database and require TLS (for example, append `?sslmode=require` if your connection string does not already specify an SSL mode). Do not deploy the local `root/root` credentials. Use a dedicated database user and store credentials in Function App settings/Key Vault.
+For Azure Database for PostgreSQL, set `DATABASE_URL` in the Function App configuration to the connection string for that database and require TLS (for example, append `?sslmode=require` if your connection string does not already specify an SSL mode). Do not deploy the local `username/password` credentials. Use a dedicated database user and store credentials in Function App settings/Key Vault.
 
 ## Install and run
 

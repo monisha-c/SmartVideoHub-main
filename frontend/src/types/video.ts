@@ -10,4 +10,5 @@ export interface Video {
   views?: number;
   averageRating?: number;
   createdAt?: string;
+  uploadStatus?: "pending" | "uploading" | "uploaded" | "validated" | "published" | "failed";
 }

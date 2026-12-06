@@ -131,7 +131,7 @@ export default function UserPage() {
         Math.round(end - start)
       );
 
-      setVideos(data);
+      setVideos(Array.isArray(data) ? data.filter((video: Video) => (video as Video & { uploadStatus?: string }).uploadStatus === "published") : []);
 
     } catch (error) {
 

@@ -17,6 +17,7 @@ export default function UploadPage() {
 
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "published" | "failed">("idle");
   const [error, setError] = useState("");
 
   const handleUpload = async (e: FormEvent<HTMLFormElement>) => {
@@ -24,6 +25,7 @@ export default function UploadPage() {
 
     setMessage("");
     setError("");
+    setUploadStatus("idle");
 
     if (!videoFile) {
       setError("Please select a video file.");
@@ -36,6 +38,7 @@ export default function UploadPage() {
     }
 
     setUploading(true);
+    setUploadStatus("uploading");
 
     try {
       const formData = new FormData();
@@ -71,7 +74,8 @@ export default function UploadPage() {
         throw new Error(data.error || "Video upload failed.");
       }
 
-      setMessage("Video uploaded successfully!");
+      setUploadStatus("published");
+      setMessage("Published successfully. Blob Storage verification completed and the video is now available to viewers.");
 
       console.log("Uploaded video:", data.video);
 
@@ -93,6 +97,7 @@ export default function UploadPage() {
     } catch (error) {
       console.error("Upload error:", error);
 
+      setUploadStatus("failed");
       setError(
         error instanceof Error
           ? error.message
@@ -326,16 +331,26 @@ export default function UploadPage() {
           </div>
 
           {/* Error */}
+          {uploadStatus === "uploading" && (
+            <div role="status" className="rounded-lg border border-blue-800 bg-blue-950/40 p-4 text-sm text-blue-200">
+              <p className="font-semibold">Uploading and validating</p>
+              <p className="mt-1 text-blue-300">Your file is being sent to Blob Storage. The server will verify the stored file before publishing it.</p>
+            </div>
+          )}
+
           {error && (
-            <div className="rounded-lg border border-red-800 bg-red-950/40 p-4 text-sm text-red-300">
-              {error}
+            <div role="alert" className="rounded-lg border border-red-800 bg-red-950/40 p-4 text-sm text-red-300">
+              <p className="font-semibold">Upload failed</p>
+              <p className="mt-1">{error}</p>
+              <p className="mt-1 text-xs text-red-400">The video has not been made available to viewers.</p>
             </div>
           )}
 
           {/* Success */}
           {message && (
-            <div className="rounded-lg border border-green-800 bg-green-950/40 p-4 text-sm text-green-300">
-              {message}
+            <div role="status" className="rounded-lg border border-green-800 bg-green-950/40 p-4 text-sm text-green-300">
+              <p className="font-semibold">Published</p>
+              <p className="mt-1">{message}</p>
             </div>
           )}
 

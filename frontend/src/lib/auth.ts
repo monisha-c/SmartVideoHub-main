@@ -21,6 +21,9 @@ export function saveAuth(
     NAME_KEY,
     fullName
   );
+
+  // Notify components in this tab that the signed-in role has changed.
+  window.dispatchEvent(new Event("videoverse-auth-change"));
 }
 
 export function getToken() {
@@ -53,4 +56,6 @@ export function logout() {
   localStorage.removeItem(
     NAME_KEY
   );
+
+  window.dispatchEvent(new Event("videoverse-auth-change"));
 }

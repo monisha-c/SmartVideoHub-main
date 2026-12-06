@@ -1,6 +1,7 @@
 annotated-types==0.8.0
 anyio==4.14.2
 azure-core==1.41.0
+azure-cosmos==4.16.3
 azure-functions==1.25.0
 azure-identity==1.25.3
 azure-storage-blob==12.30.0
@@ -32,4 +33,3 @@ urllib3==2.7.0
 Werkzeug==3.1.8
 pytest
 pytest-mock
-psycopg2-binary==2.9.11
